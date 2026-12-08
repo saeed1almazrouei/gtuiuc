@@ -205,7 +205,7 @@ function macroize(m,str){if(!str)return m;m.onBeforeCompile=sh=>{sh.uniforms.tMa
 
 /* ---------- build the world ---------- */
 let renderer,scene,camera,sun,labelPool=[];
-const grid=new Map(),fGrid=new Map(),GC=16,bGrid=new Map(),pGrid=new Map();
+const grid=new Map(),fGrid=new Map(),GC=16,bGrid=new Map(),pGrid=new Map(),rGrid=new Map();
 function gkey(x,z){return Math.floor(x/GC)+','+Math.floor(z/GC)}
 function addGrid(G,x1,z1,x2,z2,item){const a=Math.floor(Math.min(x1,x2)/GC),b=Math.floor(Math.max(x1,x2)/GC),c=Math.floor(Math.min(z1,z2)/GC),d=Math.floor(Math.max(z1,z2)/GC);for(let i=a;i<=b;i++)for(let j=c;j<=d;j++){const k=i+','+j;let l=G.get(k);if(!l)G.set(k,l=[]);l.push(item)}}
 function near(G,x,z,r=1){const out=new Set(),cx=Math.floor(x/GC),cz=Math.floor(z/GC);for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const l=G.get((cx+i)+','+(cz+j));if(l)for(const e of l)out.add(e)}return out}
@@ -347,7 +347,7 @@ function build(){buildSafe();{const c=D.COV||[];for(let i=0;i<c.length;i+=2)COVS
  // buildings
  const CH={},CS=320;let WS={},RF=Acc(),X=Acc();let bi=0,CK='';const PREC=[];const getW=t=>WS[t]||(WS[t]={p:new FB(),n:new FB(),u:new FB(),c:new FB()});const mk=()=>{const w={};for(const t in WS)w[t]=WS[t].p.length;return{k:CK,ws:w,rf:RF.p.length,x:X.p.length}},rg=m0=>{const r={k:m0.k,ws:{},rf:[m0.rf,RF.p.length],x:[m0.x,X.p.length]};for(const t in WS){const a=m0.ws[t]||0;if(WS[t].p.length>a)r.ws[t]=[a,WS[t].p.length]}return r};const useChunk=c=>{const k=Math.floor(c[0]/CS)+','+Math.floor(c[1]/CS);CK=k;const o=CH[k]||(CH[k]={WS:{},RF:Acc(),X:Acc()});WS=o.WS;RF=o.RF;X=o.X};
  const PARTS=D.B.filter(q=>q[10]&&q[0]!=='Foellinger Auditorium'&&!(q[0]==='Armory'||(q[3][0]>-545&&q[3][0]<-385&&q[3][1]>250&&q[3][1]<355))).map(q=>{const v=ring(q[3]);return{c:centroid(v),a:polyArea(v)}});
- for(const[n,h0,k,p,lv,mat,bcol,rcol,rs0,mh,isPart,rh,pc,pcl,lid,er]of D.B){CURPC=pc;CURCLS=pcl;CURLID=lid;CURER=er;let v=ring(p);if(v.length<3)continue;if(k==='roof'&&p[0]>235&&p[0]<322&&p[1]>-360&&p[1]<-345)continue;bi++;if(isPart&&n==='Foellinger Auditorium')continue;if(isPart&&(n==='Armory'||(p[0]>-545&&p[0]<-385&&p[1]>250&&p[1]<355)))continue;const h=n==='Armory'?7.4:n==='Foellinger Auditorium'?15.5:Math.max(3,h0);const bb=bbox(v),c=centroid(v);const b={n,h,k,v,bb,c};
+ for(const[n,h0,k,p,lv,mat,bcol,rcol,rs0,mh,isPart,rh,pc,pcl,lid,er]of D.B){CURPC=pc;CURCLS=pcl;CURLID=lid;CURER=er;let v=ring(p);if(v.length<3)continue;if(k==='roof'&&p[0]>235&&p[0]<322&&p[1]>-360&&p[1]<-345)continue;bi++;if(isPart&&n==='Foellinger Auditorium')continue;if(isPart&&(n==='Armory'||(p[0]>-545&&p[0]<-385&&p[1]>250&&p[1]<355)))continue;if(isPart||k==='roof'||k==='carport'){const bb0=bbox(v);addGrid(rGrid,bb0[0],bb0[2],bb0[1],bb0[3],{v,bb:bb0,c:centroid(v),top:Math.max(h0,er&&er[1]||0)})}const h=n==='Armory'?7.4:n==='Foellinger Auditorium'?15.5:Math.max(3,h0);const bb=bbox(v),c=centroid(v);const b={n,h,k,v,bb,c};
   let area=polyArea(v);
   if(!isPart&&area<70&&D.S&&D.S.some(s=>Math.hypot(s[1]-c[0],s[2]-c[1])<16)){(W.shPolys=W.shPolys||[]).push({v,c,used:0});continue}
   if(area<40&&b.h>4){b.h=3.4}
@@ -420,6 +420,7 @@ function renderB({n,h,k,v,bb,c,area,lv,mat,bcol,rcol,rs:rs0,mh,rh,b}){if(n==='Ar
     if(st.house){const[a1,a2]=o(.08);addBox(X,a1,1.05,a2,.95,2.1,.1,e.ry,'#6b3e2e');const[s1,s2]=o(.7);addBox(X,s1,.12,s2,1.6,.24,1.2,e.ry,'#b8afa2')}
     else{const glassy=st.tex==='modern'||st.tex==='glass';let[a1,a2]=o(.1);addBox(X,a1,1.6,a2,3.1,3.2,.18,e.ry,st.trim);[a1,a2]=o(.16);addBox(X,a1,1.4,a2,2.3,2.8,.12,e.ry,glassy?'#3d5266':'#4a2f22');[a1,a2]=o(.18);addBox(X,a1,1.4,a2,.06,2.8,.12,e.ry,'#c9b48a');[a1,a2]=o(.85);addBox(X,a1,3.35,a2,3.8,.18,1.7,e.ry,glassy?'#5c656e':'#e6dccb');[a1,a2]=o(1);addBox(X,a1,.09,a2,3.8,.18,1.8,e.ry,'#cfc8bb');[a1,a2]=o(1.6);addBox(X,a1,.04,a2,4.2,.08,1.4,e.ry,'#c4bdb0')}}}}
  for(const[c,r]of PREC){const b=insideBuilding(c[0],c[1]);if(b)(b.rg=b.rg||[]).push(r)}
+ {const S=new Set();for(const L of rGrid.values())for(const e of L)if(!S.has(e)){S.add(e);const b=insideBuilding(e.c[0],e.c[1]);if(b)e.b=b}}
  const TEXC={};for(const ck in CH){const o=CH[ck];CHM[ck]={ws:{},rf:null,x:null};for(const t in o.WS){const A=o.WS[t];if(!A.p.length)continue;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(A.p.arr(),3));g.setAttribute('normal',packN(A.n.arr()));g.setAttribute('uv',new THREE.BufferAttribute(A.u.arr(),2));g.setAttribute('color',packC(A.c.arr()));for(const k of['normal','uv','color'])g.attributes[k].onUpload(freeAfterUpload);A.p.length=A.n.length=A.u.length=A.c.length=0;
   m=new THREE.Mesh(g,TEXC[t]||(TEXC[t]=new THREE.MeshLambertMaterial({vertexColors:true,map:gradeTex(makeTex(t))})));m.castShadow=true;m.receiveShadow=true;scene.add(m);CHM[ck].ws[t]=m}
   if(o.RF.p.length)scene.add(CHM[ck].rf=accMesh(o.RF,true,true));if(o.X.p.length)scene.add(CHM[ck].x=accMesh(o.X,true,true))}
@@ -448,7 +449,7 @@ const BOX=new THREE.BoxGeometry(1,1,1),CYL=new THREE.CylinderGeometry(1,1,1,10),
 function part(g,geo,c,sx,sy,sz,x,y,z,shadow=true){const m=new THREE.Mesh(geo,mat(c));m.scale.set(sx,sy,sz);m.position.set(x,y,z);m.castShadow=shadow;g.add(m);return m}
 function landmarks(){
  porticos();
- const f=W.byName['Foellinger Auditorium'];if(f)foellinger(f);
+ const f=W.byName['Foellinger Auditorium'];if(f)foellinger(f);{const ff=W.byName['Foellinger Auditorium'];if(ff){const R=Math.min(15,Math.min(ff.bb[1]-ff.bb[0],ff.bb[3]-ff.bb[2])*.36),y0=ff.h,cx=ff.c[0],cz=ff.c[1];ff.f=(x,z)=>{const d=Math.hypot(x-cx,z-cz);if(d<1.5)return y0+3.8+R*.62+3.3;if(d<R)return y0+3.8+R*.62*Math.sqrt(1-(d/R)**2);if(d<R+.5)return y0+3.8;return y0}}}
  const u=W.byName['Illini Union'];if(u){const g=new THREE.Group(),Wt='#f4f0e8',OCT=new THREE.CylinderGeometry(1,1,1,8);part(g,BOX,Wt,5.6,2.6,5.6,0,1.3,0);part(g,BOX,'#e3ddd1',6.1,.35,6.1,0,2.7,0);for(let i=0;i<4;i++){const a=i*Math.PI/2;const cf=part(g,new THREE.CircleGeometry(1,20),'#fffdf5',.95,.95,1,Math.sin(a)*2.83,1.4,Math.cos(a)*2.83);cf.rotation.y=a;const hd=part(g,BOX,'#1d1d1d',.1,.7,.04,Math.sin(a)*2.86,1.6,Math.cos(a)*2.86);hd.rotation.y=a}
   part(g,OCT,Wt,2.4,3,2.4,0,4.4,0);for(let i=0;i<8;i++){const a=i*Math.PI/4+Math.PI/8;part(g,BOX,'#3a3f45',.5,1.9,.05,Math.sin(a)*2.24,4.4,Math.cos(a)*2.24).rotation.y=a}part(g,OCT,'#e3ddd1',2.7,.3,2.7,0,6,0);part(g,OCT,Wt,1.6,1.4,1.6,0,6.8,0);part(g,new THREE.SphereGeometry(1,12,8,0,6.283,0,1.57),COPPER,1.65,1.6,1.65,0,7.5,0);part(g,CYL,'#c9a54a',.07,1.8,.07,0,9.8,0);g.position.set(u.c[0],(u.rt||u.h)-.4,u.c[1]);scene.add(g)}
  const al=W.byName['Altgeld Hall'];if(al&&!D.B.some(q=>q[0]==='Senior Memorial Chime')){const[x0,,z0]=al.bb;const g=new THREE.Group();part(g,BOX,'#a8987a',8,30,8,0,15,0);part(g,new THREE.ConeGeometry(1,1,4),'#6d6a66',6.4,7,6.4,0,33.5,0).rotation.y=.785;part(g,CYL,'#fff6ea',2,2,.2,0,24,4.1).rotation.x=1.57;const[tx,tz]=findTower(al,x0+5,z0+5);g.position.set(tx,0,tz);scene.add(g)}
@@ -627,8 +628,10 @@ function rideToggle(){if(P.veh){leaveRide();return}if(tryJob())return;let r=near
 function leaveRide(knock){const r=P.veh;if(!r)return;if(r.kind==='heli'&&P.y>.6&&!knock){toast('Land first: hold Z to descend.');return}if(r.kind==='heli'&&P.y>.2&&!knock){toast('Land on the ground, not a roof, to get out.');return}
  r.x=P.x;r.z=P.z;r.a=P.a;r.y=0;placeRide(r);P.veh=null;P.ride='walk';P.y=0;const sd=r.kind==='heli'?4.5:r.kind==='car'?2.6:1.6;const[fx,fz]=findFree(P.x+Math.cos(P.a+1.57)*sd,P.z+Math.sin(P.a+1.57)*sd,.8);P.x=fx;P.z=fz;syncGear();if(!knock)toast(r.kind==='bike'?'E-bike parked. Please do not leave it in a doorway.':'You hopped out.')}
 let bonkT=0;
-function flyHeli(dt,vx,vz){const up=(keys.q||keys.pageup||btnUp?1:0)-(keys.z||keys.pagedown||btnDn?1:0);P.vy+=(up*10-P.vy)*Math.min(1,dt*2.5);let ny=P.y+P.vy*dt;const b=insideBuilding(P.x,P.z),floor=b?b.h+.1:0;if(ny<floor){ny=floor;P.vy=0}P.y=Math.min(260,ny);
- const nx=P.x+vx*dt,nz=P.z+vz*dt,nb=insideBuilding(nx,nz);bonkT-=dt;if(nb&&nb.h>P.y-.3){if(Math.abs(P.v)>4&&bonkT<=0){bonkT=2;toast('Bonk. That building is taller than it looks.')}P.v*=-.3}else{P.x=nx;P.z=nz}const[X0,X1,Z0,Z1]=D.b;P.x=clamp(P.x,X0,X1);P.z=clamp(P.z,Z0,Z1)}
+function roofTop(x,z){let t=0;for(const b of near(bGrid,x,z,0))if(!b.dead&&x>b.bb[0]&&x<b.bb[1]&&z>b.bb[2]&&z<b.bb[3]&&inPoly(x,z,b.v))t=Math.max(t,b.f?b.f(x,z):Math.max(b.h,b.rt||0));
+ for(const e of near(rGrid,x,z,0))if(!(e.b&&e.b.dead)&&x>e.bb[0]&&x<e.bb[1]&&z>e.bb[2]&&z<e.bb[3]&&inPoly(x,z,e.v))t=Math.max(t,e.f?e.f(x,z):e.top);return t}
+function flyHeli(dt,vx,vz){const up=(keys.q||keys.pageup||btnUp?1:0)-(keys.z||keys.pagedown||btnDn?1:0);P.vy+=(up*10-P.vy)*Math.min(1,dt*2.5);let ny=P.y+P.vy*dt;const floor=roofTop(P.x,P.z)+.1;if(ny<floor){ny=floor;P.vy=0}P.y=Math.min(260,ny);
+ const nx=P.x+vx*dt,nz=P.z+vz*dt,nt=roofTop(nx,nz);bonkT-=dt;if(nt>P.y+.4){if(Math.abs(P.v)>4&&bonkT<=0){bonkT=2;toast('Bonk. That building is taller than it looks.')}P.v*=-.3}else{P.x=nx;P.z=nz}const[X0,X1,Z0,Z1]=D.b;P.x=clamp(P.x,X0,X1);P.z=clamp(P.z,Z0,Z1)}
 
 /* ---------- vehicles ---------- */
 const vehicles_=[];
@@ -1300,7 +1303,7 @@ function gradeTex(t){if(t._graded)return t;t._graded=1;const cv=t.image,g=cv.get
  for(let i=0;i<W*H/60;i++){const v=200+r()*55|0;g.fillStyle=`rgb(${v},${v},${v})`;g.fillRect(r()*W,r()*H,1+r()*2,1+r()*2)}
  for(let i=0;i<W/10;i++){g.fillStyle='rgba(150,145,140,.18)';g.fillRect(r()*W,r()*H,1,10+r()*H*.4)}g.restore();t.needsUpdate=true;return t}
 /* --- Armory, rebuilt from 2019 lidar + Mapillary photos (v17) --- */
-function armory(){const b=W.byName['Armory'];if(!b)return;const A=Acc();
+function armory(){const b=W.byName['Armory'];if(!b)return;b.f=(x,z)=>x>-529&&x<-399&&z>272&&z<338?11.8+18.2*Math.sqrt(Math.max(0,1-((z-305)/33)**2)):b.h;const A=Acc();
  const BR='#86412f',ST='#d2c5a3',M1='#c4cbd0',M2='#b2bac0',RIB='#8a9399',GL='#1f2a33',WH='#ece8de';
  const X0=-529,X1=-399,Z0=272,Z1=338,SP=7.4,SPR=11.8,RISE=18.4,hs=(Z1-Z0)/2,zc=(Z0+Z1)/2,Rr=(hs*hs+RISE*RISE)/(2*RISE);
  const yA=t=>SPR+Math.sqrt(Math.max(0,Rr*Rr-t*t))-(Rr-RISE);
