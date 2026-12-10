@@ -435,7 +435,7 @@ function renderB({n,h,k,v,bb,c,area,lv,mat,bcol,rcol,rs:rs0,mh,rh,b}){if(n==='Ar
   m=new THREE.Mesh(g,TEXC[t]||(TEXC[t]=holeMat(new THREE.MeshLambertMaterial({vertexColors:true,map:gradeTex(makeTex(t))}))));m.castShadow=true;m.receiveShadow=true;scene.add(m);CHM[ck].ws[t]=m}
   if(o.RF.p.length){scene.add(CHM[ck].rf=accMesh(o.RF,true,true));CHM[ck].rf.material=VCB}if(o.X.p.length){scene.add(CHM[ck].x=accMesh(o.X,true,true));CHM[ck].x.material=VCB}}
  X=Acc();RF=Acc();
- streetDetail();osmFurniture();loomisPlaza();armory();stadium();mcfarland();hallene();realSigns();landmarks();trees();corn();furniture();busStops();sky();safeWall();fences();statues();if(W.byName['Illini Union'])unionExtras(W.byName['Illini Union']);
+ streetDetail();osmFurniture();loomisPlaza();armory();stadium();mcfarland();hallene();realSigns();landmarks();trees();corn();furniture();quadLamps();creekBanks();busStops();sky();safeWall();fences();statues();if(W.byName['Illini Union'])unionExtras(W.byName['Illini Union']);
  // minimap image
  W.map=document.createElement('canvas');const MS=W.MS=MOBILE?.42:.8;W.map.width=Math.round((X1-X0)*MS);W.map.height=Math.round((Z1-Z0)*MS);const g=W.map.getContext('2d');g.scale(MS,MS);g.translate(-X0,-Z0);g.fillStyle='#86ab63';g.fillRect(X0,Z0,X1-X0,Z1-Z0);
  const poly=(v,c)=>{g.fillStyle=c;g.beginPath();v.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.closePath();g.fill()};
@@ -1445,6 +1445,16 @@ function hallene(){const A=Acc(),cx=567.6,cz=-126.9,ry=Math.atan2(-126.9+160.9,5
  bx(-2.3,5.9,0,1.9,2,1.3,SS);bx(2.3,5.9,0,1.9,2,1.3,SS);bx(0,6.85,0,6.4,.9,1.5,SS);bx(0,7.45,0,6.8,.35,1.8,SD);
  for(let k=0;k<6;k++){const w=6.4-k*1.05;bx(0,7.75+k*.22,0,Math.max(.5,w),.22,1.4,SS)}
  scene.add(accMesh(A))}
+function quadLamps(){const A=Acc(),L=Acc();let n=0;
+ for(const r of W.paths||[]){if(r.w<2)continue;for(let i=0;i+1<r.v.length;i++){const[x1,z1]=r.v[i],[x2,z2]=r.v[i+1],len=Math.hypot(x2-x1,z2-z1);if(len<6)continue;const dx=(x2-x1)/len,dz=(z2-z1)/len;
+  for(let s=4;s<len-2;s+=24){const x=x1+dx*s-dz*(r.w/2+.8),z=z1+dz*s+dx*(r.w/2+.8);if(x<-128||x>18||z<-150||z>142)continue;if(insideBuilding(x,z)||blockedAt(x,z,.5)||PROPS.some(p=>Math.abs(p[0]-x)<9&&Math.abs(p[1]-z)<9&&p[3]==='qlamp'))continue;
+   addCyl(A,x,.35,z,.34,.7,'#1b1c1e');addCyl(A,x,2.1,z,.13,3.2,'#1b1c1e');addCyl(A,x,3.75,z,.24,.25,'#1b1c1e');addGeo(L,TPL.sph,x,4.15,z,.5,.62,.5,0,0,0,'#fff8e2');addGeo(A,TPL.cone,x,4.6,z,.34,.3,.34,0,0,0,'#1b1c1e');PROPS.push([x,z,.25,'qlamp']);n++}}}
+ scene.add(accMesh(A));const lm=accMesh(L,false);lm.material=new THREE.MeshBasicMaterial({vertexColors:true});scene.add(lm);W.qlamps=n}
+function creekBanks(){const A=Acc();for(const g of D.G){if(g[0]!=='water'||g[1])continue;const p=g[2];let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let i=0;i<p.length;i+=2){x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);z0=Math.min(z0,p[i+1]);z1=Math.max(z1,p[i+1])}
+  if(x0<-340||x1>620||z0<-445||z1>-395)continue;const v=ring(p);
+  for(let i=0;i<v.length;i++){const[ax,az]=v[i],[bx,bz]=v[(i+1)%v.length],L=Math.hypot(bx-ax,bz-az);if(L<.4)continue;const ry=Math.atan2(-(bz-az),bx-ax),mx=(ax+bx)/2,mz=(az+bz)/2;
+   addBox(A,mx,.16,mz,L+.5,.32,.75,ry,'#cbbf9f');addBox(A,mx,.05,mz,L+.5,.14,1.2,ry,'#9e957f')}}
+ scene.add(accMesh(A))}
 function armory(){const b=W.byName['Armory'];if(!b)return;b.f=(x,z)=>x>-529&&x<-399&&z>272&&z<338?11.8+18.2*Math.sqrt(Math.max(0,1-((z-305)/33)**2)):b.h;const A=Acc();
  const BR='#86412f',ST='#d2c5a3',M1='#c4cbd0',M2='#b2bac0',RIB='#8a9399',GL='#1f2a33',WH='#ece8de';
  const X0=-529,X1=-399,Z0=272,Z1=338,SP=7.4,SPR=11.8,RISE=18.4,hs=(Z1-Z0)/2,zc=(Z0+Z1)/2,Rr=(hs*hs+RISE*RISE)/(2*RISE);
@@ -1514,9 +1524,10 @@ function realSigns(){const P=shopPOIs();if(!P.length)return;const polys=[];for(c
    for(let i=0;i<v.length;i++){const[x1,z1]=v[i],[x2,z2]=v[(i+1)%v.length],L=Math.hypot(x2-x1,z2-z1);if(L<3)continue;const dx=(x2-x1)/L,dz=(z2-z1)/L;let nx=-dz,nz=dx;const mx=(x1+x2)/2,mz=(z1+z2)/2;if(inPoly(mx+nx*.15,mz+nz*.15,v)){nx=-nx;nz=-nz}
     const t=(s.x-mx)*dx+(s.z-mz)*dz,d=(s.x-mx)*nx+(s.z-mz)*nz;if(Math.abs(t)>L/2+.5||d<-14||d>10)continue;const sc=Math.abs(d)+(d<0?0:2);if(sc<bd){bd=sc;best={k:mx.toFixed(1)+','+mz.toFixed(1),x1,z1,x2,z2,L,dx,dz,nx,nz,mx,mz,t:clamp(t,-L/2+1.2,L/2-1.2)}}}}
   if(best)(byEdge[best.k]=byEdge[best.k]||{e:best,s:[]}).s.push([s,best.t])}
+ const SF=Acc();
  for(const k in byEdge){const{e,s}=byEdge[k];s.sort((a,b)=>a[1]-b[1]);for(let q=0;q<s.length;q++){const[p,t]=s[q];const gap=Math.min(q?t-s[q-1][1]:99,q<s.length-1?s[q+1][1]-t:99);const w=Math.max(1.8,Math.min(6,gap-.4,e.L-.6)),S2=realSign(p.n);
-   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/8),S2.m);m.position.set(e.mx+e.nx*.16+e.dx*t,4.25,e.mz+e.nz*.16+e.dz*t);m.rotation.y=Math.atan2(e.nx,e.nz);scene.add(m);BSIGN.push(m);
-   (W.shops=W.shops||[]).push({x:e.mx+e.nx*1.8+e.dx*t,z:e.mz+e.nz*1.8+e.dz*t,n:p.n,cd:0,real:1})}}}
+   const m=new THREE.Mesh(new THREE.PlaneGeometry(w,w/8),S2.m);m.position.set(e.mx+e.nx*.16+e.dx*t,4.25,e.mz+e.nz*.16+e.dz*t);m.rotation.y=Math.atan2(e.nx,e.nz);scene.add(m);BSIGN.push(m);{const ry=Math.atan2(-e.dz,e.dx),gx=e.mx+e.nx*.11+e.dx*t,gz=e.mz+e.nz*.11+e.dz*t;addBox(SF,gx,1.75,gz,w,3.1,.06,ry,'#3a5062');addBox(SF,gx+e.nx*.03,3.35,gz+e.nz*.03,w+.2,.16,.1,ry,'#1e1f22');addBox(SF,gx+e.nx*.03,.12,gz+e.nz*.03,w+.2,.24,.12,ry,'#1e1f22');const nm=Math.max(1,Math.round(w/1.6));for(let i=0;i<=nm;i++){const tt=-w/2+i*w/nm;addBox(SF,gx+e.dx*tt+e.nx*.03,1.75,gz+e.dz*tt+e.nz*.03,.09,3.1,.09,ry,'#1e1f22')}addBox(SF,gx+e.dx*(w*.25)+e.nx*.05,1.15,gz+e.dz*(w*.25)+e.nz*.05,1.05,2.2,.05,ry,'#1b2228');addBox(SF,gx+e.nx*.04,2.4,gz+e.nz*.04,w-.2,.05,.06,ry,'#9aa7b0')}
+   (W.shops=W.shops||[]).push({x:e.mx+e.nx*1.8+e.dx*t,z:e.mz+e.nz*1.8+e.dz*t,n:p.n,cd:0,real:1})}}if(SF.p.length)scene.add(accMesh(SF))}
 function routeFor(re,axis){const pts=[];for(const r of W.roads)if(re.test(r.n))for(const p of r.v)pts.push(p);if(pts.length<4)return null;const bins=new Map();for(const[x,z]of pts){const k=Math.round((axis?z:x)/8);const b=bins.get(k)||[0,0,0];b[0]+=x;b[1]+=z;b[2]++;bins.set(k,b)}
  const out=[...bins.entries()].sort((a,b)=>a[0]-b[0]).map(([,b])=>[b[0]/b[2],b[1]/b[2]]);for(let k=0;k<2;k++)for(let i=1;i<out.length-1;i++)out[i]=[(out[i-1][0]+out[i][0]*2+out[i+1][0])/4,(out[i-1][1]+out[i][1]*2+out[i+1][1])/4];
  const cum=[0];for(let i=1;i<out.length;i++)cum.push(cum[i-1]+dist(out[i][0],out[i][1],out[i-1][0],out[i-1][1]));return cum[cum.length-1]>150?{v:out,cum,L:cum[cum.length-1]}:null}
