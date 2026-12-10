@@ -435,7 +435,7 @@ function renderB({n,h,k,v,bb,c,area,lv,mat,bcol,rcol,rs:rs0,mh,rh,b}){if(n==='Ar
   m=new THREE.Mesh(g,TEXC[t]||(TEXC[t]=holeMat(new THREE.MeshLambertMaterial({vertexColors:true,map:gradeTex(makeTex(t))}))));m.castShadow=true;m.receiveShadow=true;scene.add(m);CHM[ck].ws[t]=m}
   if(o.RF.p.length){scene.add(CHM[ck].rf=accMesh(o.RF,true,true));CHM[ck].rf.material=VCB}if(o.X.p.length){scene.add(CHM[ck].x=accMesh(o.X,true,true));CHM[ck].x.material=VCB}}
  X=Acc();RF=Acc();
- streetDetail();osmFurniture();loomisPlaza();armory();stadium();mcfarland();hallene();realSigns();landmarks();trees();corn();furniture();quadLamps();creekBanks();busStops();sky();safeWall();fences();statues();if(W.byName['Illini Union'])unionExtras(W.byName['Illini Union']);
+ streetDetail();osmFurniture();loomisPlaza();armory();stadium();mcfarland();hallene();realSigns();landmarks();trees();corn();furniture();quadLamps();creekBanks();sportsCourts();busStops();sky();safeWall();fences();statues();if(W.byName['Illini Union'])unionExtras(W.byName['Illini Union']);
  // minimap image
  W.map=document.createElement('canvas');const MS=W.MS=MOBILE?.42:.8;W.map.width=Math.round((X1-X0)*MS);W.map.height=Math.round((Z1-Z0)*MS);const g=W.map.getContext('2d');g.scale(MS,MS);g.translate(-X0,-Z0);g.fillStyle='#86ab63';g.fillRect(X0,Z0,X1-X0,Z1-Z0);
  const poly=(v,c)=>{g.fillStyle=c;g.beginPath();v.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.closePath();g.fill()};
@@ -1455,6 +1455,33 @@ function creekBanks(){const A=Acc();for(const g of D.G){if(g[0]!=='water'||g[1])
   for(let i=0;i<v.length;i++){const[ax,az]=v[i],[bx,bz]=v[(i+1)%v.length],L=Math.hypot(bx-ax,bz-az);if(L<.4)continue;const ry=Math.atan2(-(bz-az),bx-ax),mx=(ax+bx)/2,mz=(az+bz)/2;
    addBox(A,mx,.16,mz,L+.5,.32,.75,ry,'#cbbf9f');addBox(A,mx,.05,mz,L+.5,.14,1.2,ry,'#9e957f')}}
  scene.add(accMesh(A))}
+function sportsCourts(){if(!D.SPT)return;const A=Acc(),WH='#f2f1ea',Y0=.13;
+ for(const[sp,cx,cz,ang,L,Wd,surf]of D.SPT){if(insideBuilding(cx,cz))continue;const c=Math.cos(ang),s=Math.sin(ang),ry=-ang;
+  const P=(u,v)=>[cx+u*c-v*s,cz+u*s+v*c];
+  const pad=(u,v,l,w,col,y=Y0)=>{const[x,z]=P(u,v);addBox(A,x,y-.03,z,l,.06,w,ry,col)};
+  const ln=(u1,v1,u2,v2,col=WH,t=.08)=>{const l=Math.hypot(u2-u1,v2-v1);if(l<.05)return;const[x,z]=P((u1+u2)/2,(v1+v2)/2),a=Math.atan2(v2-v1,u2-u1);addBox(A,x,Y0+.012,z,l,.03,t,ry-a,col)};
+  const rect=(u,v,l,w,col=WH)=>{ln(u-l/2,v-w/2,u+l/2,v-w/2,col);ln(u-l/2,v+w/2,u+l/2,v+w/2,col);ln(u-l/2,v-w/2,u-l/2,v+w/2,col);ln(u+l/2,v-w/2,u+l/2,v+w/2,col)};
+  const arc=(u,v,r,a0,a1,col=WH,n=18)=>{for(let i=0;i<n;i++){const t0=a0+(a1-a0)*i/n,t1=a0+(a1-a0)*(i+1)/n;ln(u+Math.cos(t0)*r,v+Math.sin(t0)*r,u+Math.cos(t1)*r,v+Math.sin(t1)*r,col)}};
+  const post=(u,v,h,col,d=.1)=>{const[x,z]=P(u,v);addCyl(A,x,h/2,z,d,h,col)};
+  const k=sp.split(';')[0];
+  if(k==='tennis'||k==='pickleball'){const cl=k==='tennis'?23.77:13.4,cw=k==='tennis'?10.97:6.1,gap=k==='tennis'?3.6:2.4,n=Math.max(1,Math.floor((Wd+gap*.5)/(cw+gap))),m=Math.max(1,Math.floor((L+2)/(cl+5)));pad(0,0,L,Wd,'#3d7458');
+   for(let i=0;i<n;i++)for(let j=0;j<m;j++){const v=(i-(n-1)/2)*(cw+gap),u=(j-(m-1)/2)*(cl+5);pad(u,v,cl,cw,k==='tennis'?'#30597f':'#2f6f8f',Y0+.006);rect(u,v,cl,cw);if(k==='tennis'){ln(u-cl/2,v-4.115,u+cl/2,v-4.115);ln(u-cl/2,v+4.115,u+cl/2,v+4.115);ln(u-6.4,v-4.115,u-6.4,v+4.115);ln(u+6.4,v-4.115,u+6.4,v+4.115);ln(u-6.4,v,u+6.4,v)}else{ln(u-2.13,v-cw/2,u-2.13,v+cw/2);ln(u+2.13,v-cw/2,u+2.13,v+cw/2);ln(u-cl/2,v,u-2.13,v);ln(u+2.13,v,u+cl/2,v)}
+    const[x,z]=P(u,v);addBox(A,x,.5,z,.05,.9,cw+1,ry,'#1d1f22');addBox(A,x,.97,z,.06,.07,cw+1,ry,WH);post(u,v-cw/2-.5,1.07,'#2b2e31',.09);post(u,v+cw/2-(-.5),1.07,'#2b2e31',.09)}}
+  else if(k==='basketball'){const cl=Math.min(28,L-1),cw=Math.min(15,Wd-1);pad(0,0,L,Wd,surf==='wood'?'#b98a55':'#5c6064');pad(0,0,cl,cw,'#4f6f8f',Y0+.006);rect(0,0,cl,cw);ln(0,-cw/2,0,cw/2);arc(0,0,1.8,0,6.283);
+   for(const e of[-1,1]){const bu=e*cl/2;rect(bu-e*2.9,0,5.8,4.9);arc(bu-e*5.8,0,1.8,0,6.283,WH,12);arc(bu-e*1.6,0,Math.min(6.75,cw/2-.3),e>0?Math.PI/2:-Math.PI/2,e>0?Math.PI*1.5:Math.PI/2);post(bu+e*.6,0,3.9,'#2b2e31',.12);const[x,z]=P(bu-e*.6,0);addBox(A,x,3.3,z,.06,1.05,1.8,ry,'#eef0f2');const[hx,hz]=P(bu-e*.95,0);addGeo(A,TPL.cyl,hx,3.05,hz,.46,.03,.46,0,0,0,'#e0612c')}}
+  else if(k==='baseball'||k==='softball'){const bs=k==='baseball'?27.4:18.3,hu=-L*.32,cu=hu+bs*.5;pad(cu,0,bs*1.35,bs*1.35,'#b8865a');for(let q=0;q<4;q++){const a=Math.PI/4+q*Math.PI/2,a2=a+Math.PI/2,r=bs/Math.SQRT2;ln(cu+Math.cos(a+Math.PI)*r*0,0,0,0,WH,0)}
+   const b=[[hu,0],[hu+bs/Math.SQRT2,-bs/Math.SQRT2],[hu+bs*Math.SQRT2,0],[hu+bs/Math.SQRT2,bs/Math.SQRT2]];{const g=bs*.42;const[x,z]=P(hu+bs/Math.SQRT2,0);addBox(A,x,Y0+.004,z,g,.06,g,ry+Math.PI/4,'#4d8a3a')}
+   for(const[u,v]of b){const[x,z]=P(u,v);addBox(A,x,Y0+.03,z,.45,.08,.45,ry+Math.PI/4,'#ffffff')}ln(hu,0,hu+L*.6,-L*.6);ln(hu,0,hu+L*.6,L*.6);{const[x,z]=P(hu+bs*.66,0);addCyl(A,x,Y0+.06,z,3,.12,'#b8865a')}
+   for(let i=-4;i<=4;i++){const a=i/4*Math.PI/4,r=L*.62;post(hu+Math.cos(a)*r,Math.sin(a)*r,1.4,'#264b2e',.06)}}
+  else if(k==='athletics'){if(L<60){pad(0,0,L,Wd,'#b5523b');continue}const r0=Wd/2-1;pad(0,0,L-Wd,Wd,'#b5523b');for(const e of[-1,1]){const[x,z]=P(e*(L-Wd)/2,0);addCyl(A,x,Y0-.03,z,Wd,.06,'#b5523b')}pad(0,0,L-Wd,Wd-15,'#4f8a3a',Y0+.008);for(const e of[-1,1]){const[x,z]=P(e*(L-Wd)/2,0);addCyl(A,x,Y0-.022,z,Wd-15,.06,'#4f8a3a')}
+   for(let q=0;q<=6;q++){const r=r0-q*1.22;ln(-(L-Wd)/2,-r,(L-Wd)/2,-r);ln(-(L-Wd)/2,r,(L-Wd)/2,r);arc((L-Wd)/2,0,r,-Math.PI/2,Math.PI/2);arc(-(L-Wd)/2,0,r,Math.PI/2,Math.PI*1.5)}}
+  else if(/soccer|football|hockey|rugby|lacrosse/.test(k)){pad(0,0,L,Wd,'#4b8a3b');const fl=L-3,fw=Wd-3;rect(0,0,fl,fw);ln(0,-fw/2,0,fw/2);
+   if(/american|flag/.test(k)){for(let y=-fl/2+fl/12;y<fl/2-1;y+=fl/24)ln(y,-fw/2,y,fw/2,WH,.06);for(const e of[-1,1]){const u=e*fl/2;post(u,0,3,'#e8c400',.15);const[x,z]=P(u,0);addBox(A,x,3,z,.12,.12,5.6,ry,'#e8c400');post(u,-2.8,9,'#e8c400',.1);post(u,2.8,9,'#e8c400',.1)}}
+   else{arc(0,0,Math.min(9.15,fw/4),0,6.283);for(const e of[-1,1]){const u=e*fl/2;rect(u-e*Math.min(16.5,fl/6)/2,0,Math.min(16.5,fl/6),Math.min(40,fw*.6));const[x,z]=P(u+e*.6,0);addBox(A,x,2.44,z,.12,.12,7.4,ry,WH);post(u+e*.6,-3.66,2.44,WH,.12);post(u+e*.6,3.66,2.44,WH,.12)}}}
+  else if(/volleyball/.test(k)){pad(0,0,L,Wd,k==='beachvolleyball'?'#d8c49a':'#4f6f8f');rect(0,0,Math.min(18,L-1),Math.min(9,Wd-1));const[x,z]=P(0,0);addBox(A,x,2.1,z,.04,.9,Math.min(9,Wd-1)+1,ry,'#222');post(0,-Math.min(9,Wd-1)/2-.5,2.5,'#555',.1);post(0,Math.min(9,Wd-1)/2+.5,2.5,'#555',.1)}
+  else if(k==='four_square'){const q=Math.min(L,Wd)*.9;rect(0,0,q,q);ln(-q/2,0,q/2,0);ln(0,-q/2,0,q/2)}
+ }
+ {const m=accMesh(A);m.material=new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-10,polygonOffsetUnits:-40});m.receiveShadow=true;scene.add(m)}}
 function armory(){const b=W.byName['Armory'];if(!b)return;b.f=(x,z)=>x>-529&&x<-399&&z>272&&z<338?11.8+18.2*Math.sqrt(Math.max(0,1-((z-305)/33)**2)):b.h;const A=Acc();
  const BR='#86412f',ST='#d2c5a3',M1='#c4cbd0',M2='#b2bac0',RIB='#8a9399',GL='#1f2a33',WH='#ece8de';
  const X0=-529,X1=-399,Z0=272,Z1=338,SP=7.4,SPR=11.8,RISE=18.4,hs=(Z1-Z0)/2,zc=(Z0+Z1)/2,Rr=(hs*hs+RISE*RISE)/(2*RISE);
