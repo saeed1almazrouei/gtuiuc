@@ -291,7 +291,7 @@ function makeTex(style){if(HD.includes(style))return makeTexHD(style);const S=12
  else if(style==='glass'){glass(0,0,S,S);for(let x=0;x<S;x+=32)R(x,0,3,S,'#c3ccd4');R(0,S-10,S,10,'#8d9aa6');R(0,0,S,3,'#c3ccd4')}
  else{R(0,0,S,S,'#ffffff');g.fillStyle='rgba(0,0,0,.09)';for(let y=0;y<S;y+=8)g.fillRect(0,y,S,2);R(22,34,14,54,'#3c4a3a');R(92,34,14,54,'#3c4a3a');R(38,32,52,58,'#ffffff');glass(43,37,42,48);R(62,37,4,48,'#fff');R(43,59,42,4,'#fff')}
  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
-const BSTYLE={'Altgeld Hall':'tan','Natural History Building':'tan','Foellinger Auditorium':'brick','Illini Union':'brick','Siebel Center for Computer Science':'tan','Electrical and Computer Engineering Building':'tan','Krannert Center for the Performing Arts':'brickDark','Main Library':'brick'};
+const BSTYLE={'Beckman Institute':'tan','Mumford Hall':'georgian','Funk Library':'georgian','Animal Sciences Laboratory':'brick','Natural Resources Building':'brick','Activities and Recreation Center':'brick','Grainger Engineering Library':'brick','Altgeld Hall':'tan','Natural History Building':'tan','Foellinger Auditorium':'brick','Illini Union':'brick','Siebel Center for Computer Science':'tan','Electrical and Computer Engineering Building':'tan','Krannert Center for the Performing Arts':'brickDark','Main Library':'brick'};
 function polyArea(v){let a=0;for(let i=0;i<v.length;i++){const j=(i+1)%v.length;a+=v[i][0]*v[j][1]-v[j][0]*v[i][1]}return Math.abs(a)/2}
 const RED=/Altgeld|Lincoln Hall|English Building|Smith Memorial|Gregory Hall|Harker Hall|Natural History|Henry Administration/;
 function defaultRoof(n,st,area,c,h){if(st.house||st.tex==='glass'||st.tex==='modern')return'';if(h>32||area>6500||area<120)return'';if(c[0]>-230&&c[0]<130&&c[1]>-300&&c[1]<380)return'hipped';return''}
@@ -319,15 +319,18 @@ function buildSafe(){const R0=D.SZ||[];if(!R0.length)return;const polys=R0.map(p
  let ri=0;for(const p of polys){g.beginPath();for(let k=0;k<p.length;k++){const v=rings[ri++];v.forEach(([x,z],i)=>{const px=(x-x0)/SZC,pz=(z-z0)/SZC;i?g.lineTo(px,pz):g.moveTo(px,pz)});g.closePath()}g.fill('evenodd')}
  const d=g.getImageData(0,0,w,h).data,m=new Uint8Array(w*h);for(let i=0;i<w*h;i++)m[i]=d[i*4+3]>127?1:0;SZM={m,w,h,x0,z0,rings}}
 function inSafe(x,z){if(!SZM)return false;const i=Math.floor((x-SZM.x0)/SZC),j=Math.floor((z-SZM.z0)/SZC);return i>=0&&j>=0&&i<SZM.w&&j<SZM.h&&SZM.m[j*SZM.w+i]===1}
-function safeWall(){if(!SZM)return;const[X0,X1,Z0,Z1]=D.b,pos=[],uv=[],H=6;
+function safeWall(){if(!SZM)return;const[X0,X1,Z0,Z1]=D.b,pos=[],uv=[],H=3.2;
  for(const v of SZM.rings){let u=0;for(let i=0;i<v.length;i++){const[x1,z1]=v[i],[x2,z2]=v[(i+1)%v.length],L=Math.hypot(x2-x1,z2-z1);if(L<.5)continue;if(Math.max(z1,z2)>Z1+50||Math.min(x1,x2)<X0-50||Math.max(x1,x2)>X1+50||Math.min(z1,z2)<Z0-50){u+=L;continue}
   const u2=u+L/6;pos.push(x1,0,z1,x2,0,z2,x2,H,z2,x1,0,z1,x2,H,z2,x1,H,z1);uv.push(u,0,u2,0,u2,1,u,0,u2,1,u,1);u=u2}}
  const c=document.createElement('canvas');c.width=64;c.height=128;const g=c.getContext('2d'),gr=g.createLinearGradient(0,128,0,0);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.08,'rgba(255,255,255,.55)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,128);
- g.fillStyle='rgba(255,255,255,.35)';for(let y=104;y>10;y-=18)g.fillRect(0,y,64,3);g.fillStyle='rgba(255,255,255,.5)';g.fillRect(0,0,3,128);
+ 
  const t=new THREE.CanvasTexture(c);t.wrapS=THREE.RepeatWrapping;const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
- const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x4aa8ff,map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:true}));m.renderOrder=2;scene.add(m);W.safeWall=m}
-function updSafe(){const sf=inSafe(P.x,P.z);if(sf!==P.safe){const first=P.safe==null;P.safe=sf;$('safe').hidden=!sf;if(!first&&S.started)toast(sf?'You entered the UIUC campus safe zone. Weapons are locked and nobody can get hurt here.':'You left campus. Out here there is no safe zone.')}
- if(W.safeWall)W.safeWall.material.map.offset.x=(T*.15)%1}
+ const sm=new THREE.ShaderMaterial({uniforms:{map:{value:t},uP:{value:new THREE.Vector3()},col:{value:new THREE.Color(0x5ab0ff)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,
+  vertexShader:'varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+  fragmentShader:'uniform sampler2D map;uniform vec3 uP;uniform vec3 col;varying vec2 vUv;varying vec3 vW;void main(){float d=distance(vW.xz,uP.xz);float a=texture2D(map,vUv).a*smoothstep(70.,14.,d)*.75;if(a<.004)discard;gl_FragColor=vec4(col,a);}'});
+ const m=new THREE.Mesh(geo,sm);m.renderOrder=2;m.frustumCulled=false;scene.add(m);W.safeWall=m}
+function updSafe(){if(W.safeWall)W.safeWall.material.uniforms.uP.value.set(P.x,0,P.z);const sf=inSafe(P.x,P.z);if(sf!==P.safe){const first=P.safe==null;P.safe=sf;$('safe').hidden=!sf;if(!first&&S.started)toast(sf?'You entered the UIUC campus safe zone. Weapons are locked and nobody can get hurt here.':'You left campus. Out here there is no safe zone.')}
+}
 function build(){buildSafe();{const c=D.COV||[];for(let i=0;i<c.length;i+=2)COVS.add(c[i]+","+c[i+1])}for(const[k,rr]of[['SL',30],['UP',20]]){const P=D[k]||[];for(let i=0;i<P.length;i+=2){const g=Math.floor(P[i]/30)+','+Math.floor(P[i+1]/30);(PLG.get(g)||PLG.set(g,[]).get(g)).push([P[i],P[i+1],rr])}}
  const[X0,X1,Z0,Z1]=D.b;
  renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!MOBILE,powerPreference:'high-performance'});
@@ -340,7 +343,7 @@ function build(){buildSafe();{const c=D.COV||[];for(let i=0;i<c.length;i+=2)COVS
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(X1-X0+800,Z1-Z0+800),macroize(new THREE.MeshLambertMaterial({color:'#5f8540',map:(()=>{const t=groundTex('grass').clone();t.needsUpdate=true;t.repeat.set((X1-X0+800)/6,(Z1-Z0+800)/6);return t})()}),.55));ground.rotation.x=-Math.PI/2;ground.position.set((X0+X1)/2,0,(Z0+Z1)/2);ground.receiveShadow=true;scene.add(ground);
  // areas
  W={byName:{},parks:[],paths:[],roads:[],named:[]};
- const kinds={park:['#557f36',1],grass:['#5c8538',1],pitch:['#4f8536',2],farm:['#7a603b',2],wood:['#557f3d',2],water:['#4f8fb4',3],parking:['#5e5f60',3],plaza:['#b9b4aa',.5],gravel:['#8a8176',.6]};
+ const kinds={park:['#557f36',1],grass:['#5c8538',1],pitch:['#4f8536',2],farm:['#7a603b',2],wood:['#557f3d',2],water:['#3f6f7c',3],parking:['#5e5f60',3],plaza:['#b9b4aa',.5],gravel:['#8a8176',.6]};
  const byK={};for(const[k,n,p]of D.G){const v=ring(p);if(v.length<3)continue;(byK[k]=byK[k]||[]).push(v);if(k==='park'||k==='grass'||k==='farm'){const o={k,n,v,bb:bbox(v)};W.parks.push(o)}}
  W.parking=byK.parking||[];for(const k in byK){const m=new THREE.Mesh(flatGeo(byK[k],.02*kinds[k][1]),flatMat(kinds[k][0],kinds[k][1],{park:'grass',grass:'grass',pitch:'grass',wood:'grass',farm:'dirt',parking:'asphalt',plaza:'paver',gravel:'dirt'}[k]));m.receiveShadow=true;scene.add(m)}
  // roads and paths
