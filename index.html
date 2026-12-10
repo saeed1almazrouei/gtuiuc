@@ -363,7 +363,7 @@ function build(){buildSafe();{const c=D.COV||[];for(let i=0;i<c.length;i+=2)COVS
   if(n&&(!W.byName[n]||(bb[1]-bb[0])*(bb[3]-bb[2])>(W.byName[n].bb[1]-W.byName[n].bb[0])*(W.byName[n].bb[3]-W.byName[n].bb[2])))W.byName[n]=b;
   if(n&&area>250)W.named.push(b);
   const solid=!/^(roof|carport)$/.test(k);if(solid){addGrid(bGrid,bb[0],bb[2],bb[1],bb[3],b);b.segs=[];for(let i=0;i<v.length;i++){const a=v[i],q=v[(i+1)%v.length],sg=[a[0],a[1],q[0],q[1]];b.segs.push(sg);addGrid(grid,a[0],a[1],q[0],q[1],sg)}}
-  if(cover<area*.7&&n!=='Armory'&&n!=='Gies Memorial Stadium'){useChunk(c);const m0=mk();renderB({n,h:b.h,k,v,bb,c,area,lv,mat,bcol,rcol,rs:rs0,mh,rh,b});(b.rg=b.rg||[]).push(rg(m0))}
+  if(cover<area*.7&&n!=='Armory'&&n!=='Gies Memorial Stadium'&&n!=='McFarland Memorial Bell Tower'){useChunk(c);const m0=mk();renderB({n,h:b.h,k,v,bb,c,area,lv,mat,bcol,rcol,rs:rs0,mh,rh,b});(b.rg=b.rg||[]).push(rg(m0))}
  }
 function dormers(edges,top,d,rc){for(const e of edges){if(e.L<8)continue;const cnt=Math.floor((e.L-3)/5),dx=(e.x2-e.x1)/e.L,dz=(e.z2-e.z1)/e.L,y=top+d*.75*.4;for(let i=0;i<cnt;i++){const t=(i-(cnt-1)/2)*5,x=e.mx+dx*t-e.nx*d*.4,z=e.mz+dz*t-e.nz*d*.4;addBox(X,x,y+.55,z,1.5,1.5,1.4,e.ry,'#f1ece2');addBox(X,x+e.nx*.71,y+.5,z+e.nz*.71,.9,1,.04,e.ry,'#33475c');addTri(X,[x+dx*.9+e.nx*.75,y+1.3,z+dz*.9+e.nz*.75],[x-dx*.9+e.nx*.75,y+1.3,z-dz*.9+e.nz*.75],[x+e.nx*.75,y+2.1,z+e.nz*.75],'#f1ece2');for(const q of[1,-1])addTri(X,[x+dx*.9*q+e.nx*.8,y+1.3,z+dz*.9*q+e.nz*.8],[x+e.nx*.8,y+2.1,z+e.nz*.8],[x+dx*.9*q-e.nx*.9,y+1.3,z+dz*.9*q-e.nz*.9],rc);addTri(X,[x+e.nx*.8,y+2.1,z+e.nz*.8],[x-e.nx*.9,y+2.1,z-e.nz*.9],[x+dx*.9-e.nx*.9,y+1.3,z+dz*.9-e.nz*.9],rc);addTri(X,[x+e.nx*.8,y+2.1,z+e.nz*.8],[x-dx*.9-e.nx*.9,y+1.3,z-dz*.9-e.nz*.9],[x-e.nx*.9,y+2.1,z-e.nz*.9],rc)}}}
 function solar(v,bb,top){for(let x=bb[0]+3;x<bb[1]-2;x+=4.2)for(let z=bb[2]+3;z<bb[3]-2;z+=4.2){if(!inPoly(x,z,v)||!inPoly(x+2,z+2,v)||!inPoly(x-2,z-2,v))continue;addGeo(X,TPL.box,x,top+2.4,z,4,.1,4,.12,0,0,'#22385a');if((Math.round(x)+Math.round(z))%3===0)addCyl(X,x,top+1.2,z,.2,2.4,'#8d9093')}}
@@ -432,7 +432,7 @@ function renderB({n,h,k,v,bb,c,area,lv,mat,bcol,rcol,rs:rs0,mh,rh,b}){if(n==='Ar
   m=new THREE.Mesh(g,TEXC[t]||(TEXC[t]=holeMat(new THREE.MeshLambertMaterial({vertexColors:true,map:gradeTex(makeTex(t))}))));m.castShadow=true;m.receiveShadow=true;scene.add(m);CHM[ck].ws[t]=m}
   if(o.RF.p.length){scene.add(CHM[ck].rf=accMesh(o.RF,true,true));CHM[ck].rf.material=VCB}if(o.X.p.length){scene.add(CHM[ck].x=accMesh(o.X,true,true));CHM[ck].x.material=VCB}}
  X=Acc();RF=Acc();
- streetDetail();osmFurniture();loomisPlaza();armory();stadium();realSigns();landmarks();trees();corn();furniture();busStops();sky();safeWall();fences();statues();if(W.byName['Illini Union'])unionExtras(W.byName['Illini Union']);
+ streetDetail();osmFurniture();loomisPlaza();armory();stadium();mcfarland();hallene();realSigns();landmarks();trees();corn();furniture();busStops();sky();safeWall();fences();statues();if(W.byName['Illini Union'])unionExtras(W.byName['Illini Union']);
  // minimap image
  W.map=document.createElement('canvas');const MS=W.MS=MOBILE?.42:.8;W.map.width=Math.round((X1-X0)*MS);W.map.height=Math.round((Z1-Z0)*MS);const g=W.map.getContext('2d');g.scale(MS,MS);g.translate(-X0,-Z0);g.fillStyle='#86ab63';g.fillRect(X0,Z0,X1-X0,Z1-Z0);
  const poly=(v,c)=>{g.fillStyle=c;g.beginPath();v.forEach(([x,z],i)=>i?g.lineTo(x,z):g.moveTo(x,z));g.closePath();g.fill()};
@@ -1408,6 +1408,32 @@ function stadium(){const b=W.byName['Gies Memorial Stadium'];if(!b)return;const 
  const sm=new THREE.Mesh(new THREE.PlaneGeometry(36,12.2),new THREE.MeshBasicMaterial({map:sb,toneMapped:false}));sm.position.set(-803,26,1018.3);sm.rotation.y=Math.PI;scene.add(sm);
  b.f=(x,z)=>{if(x>-838&&x<-774&&z>846&&z<992)return .16;if(x<=-838&&x>-866&&z>828&&z<990)return 2.6+17.4*(-838-x)/28;if(x>=-774&&x<-742&&z>832&&z<986)return 2.6+15.4*(x+774)/32;
   if(x>=-742&&x<-716&&z>842&&z<972)return 18.6+8.4*(x+742)/26;if(z<=846&&z>826&&x>-864&&x<-744)return 2.6+11.4*(846-z)/20;if(x<-880&&z>845&&z<972)return 42.6;if(x<-866)return 20;if(x>-716)return 27.6;if(z<826)return 18.2;return b.h}}
+function mcfarland(){const b=W.byName['McFarland Memorial Bell Tower'];if(!b)return;const A=Acc(),[cx,cz]=b.c,ry=Math.PI/4,s=7.2,BR='#8a4634',ST='#ddd3bf',RF='#5c6166';
+ const bx=(x,y,z,w,h,d,col)=>{const c=Math.cos(ry),sn=Math.sin(ry);addBox(A,cx+x*c-z*sn,y,cz+x*sn+z*c,w,h,d,-ry,col)};
+ bx(0,.6,0,s+1,1.2,s+1,ST);bx(0,21,0,s,40,s,BR);
+ for(const[px,pz]of[[1,1],[1,-1],[-1,1],[-1,-1]])bx(px*(s/2-.35),21,pz*(s/2-.35),.9,40,.9,ST);
+ for(let f=0;f<4;f++){const a=f*Math.PI/2,ca=Math.cos(a),sa=Math.sin(a),o=s/2+.04;
+  for(const[y,h]of[[6,3],[17,9],[30,9]]){const c=Math.cos(ry+a),sn=Math.sin(ry+a);addBox(A,cx+(o*c),y,cz+(o*sn),.12,h,1.3,-(ry+a)+Math.PI/2,'#3b2a24')}
+  const c=Math.cos(ry+a),sn=Math.sin(ry+a);addBox(A,cx+o*c,2.2,cz+o*sn,.1,3,1.8,-(ry+a)+Math.PI/2,'#4a3126')}
+ for(const y of[12,24.5,41])bx(0,y,0,s+.5,.6,s+.5,ST);
+ // open belfry: corner piers, arches, bells
+ for(const[px,pz]of[[1,1],[1,-1],[-1,1],[-1,-1]])bx(px*(s/2-.7),45.5,pz*(s/2-.7),1.4,9,1.4,ST);
+ bx(0,41.5,0,s-.4,.5,s-.4,ST);
+ for(let f=0;f<4;f++){const a=f*Math.PI/2;for(let k=0;k<=8;k++){const t=k/8*Math.PI,r=2.1;const lx=Math.cos(t)*r,ly=48+Math.sin(t)*1.6,o=s/2-.4,c=Math.cos(ry+a),sn=Math.sin(ry+a);
+   addBox(A,cx+o*c-lx*sn,ly,cz+o*sn+lx*c,.6,.5,.7,-(ry+a),ST)}}
+ bx(0,50.3,0,s+.3,1.2,s+.3,ST);bx(0,51.2,0,s+.8,.5,s+.8,ST);
+ for(const[px,pz,r]of[[0,0,1.4],[1.4,1.2,.9],[-1.3,1.1,.8],[1.1,-1.4,.7],[-1.2,-1.2,1]])addGeo(A,TPL.cone,cx+px,44.5,cz+pz,r*1.4,r*1.3,r*1.4,0,0,0,'#9c7a3c');
+ {const R=(s+.6)/Math.SQRT2,cs=[0,1,2,3].map(k=>{const t=ry+Math.PI/4+k*Math.PI/2;return[cx+Math.cos(t)*R,51.45,cz+Math.sin(t)*R]});for(let k=0;k<4;k++)addTri(A,cs[k],cs[(k+1)%4],[cx,56.4,cz],RF)}addCyl(A,cx,57.2,cz,.15,1.6,'#c9a54a');
+ scene.add(accMesh(A));b.h=56}
+function hallene(){const A=Acc(),cx=567.6,cz=-126.9,ry=Math.atan2(-126.9+160.9,567.6-600.5),SS='#b58c62',SD='#9d7350',ca=Math.cos(ry),sa=Math.sin(ry);
+ // local x = across the opening, local z = walk-through axis
+ const bx=(x,y,z,w,h,d,col)=>addBox(A,cx+x*(-sa)+z*ca,y,cz+x*ca+z*sa,w,h,d,-ry+Math.PI/2,col);
+ bx(0,.15,0,6.6,.3,2.6,'#cfc4b0');
+ for(const sx of[-1,1]){bx(sx*2.35,2.5,0,1.5,4.4,1.5,SS);bx(sx*2.35,.5,0,1.8,.8,1.8,SD);for(const sz of[-1,1])addGeo(A,TPL.cyl,cx+sx*2.35*(-sa)+sz*.85*ca,2.7,cz+sx*2.35*ca+sz*.85*sa,.5,4,.5,0,0,0,SS);bx(sx*2.35,4.85,0,1.8,.35,1.9,SD)}
+ for(let k=0;k<=10;k++){const t=k/10*Math.PI,lx=Math.cos(t)*1.62,ly=5+Math.sin(t)*1.5;bx(lx,ly,0,.55,.5,1.3,k===5?SD:SS)}
+ bx(-2.3,5.9,0,1.9,2,1.3,SS);bx(2.3,5.9,0,1.9,2,1.3,SS);bx(0,6.85,0,6.4,.9,1.5,SS);bx(0,7.45,0,6.8,.35,1.8,SD);
+ for(let k=0;k<6;k++){const w=6.4-k*1.05;bx(0,7.75+k*.22,0,Math.max(.5,w),.22,1.4,SS)}
+ scene.add(accMesh(A))}
 function armory(){const b=W.byName['Armory'];if(!b)return;b.f=(x,z)=>x>-529&&x<-399&&z>272&&z<338?11.8+18.2*Math.sqrt(Math.max(0,1-((z-305)/33)**2)):b.h;const A=Acc();
  const BR='#86412f',ST='#d2c5a3',M1='#c4cbd0',M2='#b2bac0',RIB='#8a9399',GL='#1f2a33',WH='#ece8de';
  const X0=-529,X1=-399,Z0=272,Z1=338,SP=7.4,SPR=11.8,RISE=18.4,hs=(Z1-Z0)/2,zc=(Z0+Z1)/2,Rr=(hs*hs+RISE*RISE)/(2*RISE);
