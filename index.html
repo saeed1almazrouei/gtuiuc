@@ -1748,19 +1748,23 @@ function drawBowlBoard(){const c=BWL.cv;if(!c)return;const q=c.getContext('2d');
  BWL.tx.needsUpdate=true}
 function bowlResetPins(all){const SP=pinSpots();BWL.pins.forEach((p,i)=>{if(all){p.up=1;p.gone=0}const[x,z]=SP[i];if(p.up){p.x=BWL.lx+x;p.z=RO[1]+z;p.vx=p.vz=0;p.tilt=0;p.m.visible=true;p.m.position.set(p.x,0,p.z);p.m.rotation.set(0,0,0)}else{p.m.visible=false;p.gone=1}})}
 function bowlPress(){const B=BWL;
- if(!B.on){if(B.phase==='roll'||B.phase==='settle')return;dialog('Rec Room front desk','A game with shoe rental is $4. Bowl 10 frames on lane 7. Aim, then pick your power.',[['Bowl a game ($4)',()=>{if(S.money<4){toast('Not enough cash.');return}S.money-=4;hud();B.on=1;B.rolls=[];B.frame=0;B.ball=1;bowlResetPins(1);B.phase='aim';drawBowlBoard();toast('Space to lock your aim, then Space again for power.')},1],['Maybe later',null]]);return}
+ if(!B.on){if(B.phase==='roll'||B.phase==='settle')return;const start=pro=>()=>{if(S.money<4){toast('Not enough cash.');return}S.money-=4;hud();B.on=1;B.pro=pro;B.rolls=[];B.frame=0;B.ball=1;bowlResetPins(1);B.phase=pro?'pos':'aim';drawBowlBoard();toast(pro?'Pro view: Space sets your start spot, then your spin, then your power.':'Space to lock your aim, then Space again for power.')};dialog('Rec Room front desk','A game with shoe rental is $4. Bowl 10 frames on lane 8. Classic view aims for you in two taps. Pro view locks you in first person behind the ball: pick your start spot, your spin, then your power.',[['Classic game ($4)',start(0),1],['Pro view game ($4)',start(1)],['Maybe later',null]]);return}
+ if(B.phase==='pos'){B.phase='spin';B.t=0;tone(600,700,.06,'square',.03);return}
+ if(B.phase==='spin'){B.phase='power';B.t=0;tone(650,760,.06,'square',.03);return}
  if(B.phase==='aim'){B.phase='power';B.t=0;tone(600,700,.06,'square',.03);return}
- if(B.phase==='power'){B.phase='roll';const sp=7+B.pow*8;B.b={x:B.lx+B.aimX,z:RO[1]+BW.F-.3,vx:B.aimA*sp,vz:-sp,hook:(B.aimA>0?-1:1)*(.25+B.pow*.35)*.5,gut:0};B.bm.visible=true;B.knock0=B.pins.filter(p=>p.up).length;noise(.6,300,.12);return}}
+ if(B.phase==='power'){B.phase='roll';const sp=7+B.pow*8;B.b=B.pro?{x:B.lx+B.aimX,z:RO[1]+BW.F-.3,vx:0,vz:-sp,hook:B.spin*(.85-B.pow*.3),gut:0,pro:1}:{x:B.lx+B.aimX,z:RO[1]+BW.F-.3,vx:B.aimA*sp,vz:-sp,hook:(B.aimA>0?-1:1)*(.25+B.pow*.35)*.5,gut:0};B.bm.visible=true;B.knock0=B.pins.filter(p=>p.up).length;noise(.6,300,.12);return}}
 function bowlTick(dt){const B=BWL,sp=ROOM.spec;if(!B.bm)return;
  for(const o of B.other){o.t-=dt;if(o.t<0){o.m.visible=true;o.m.position.z-=dt*11;if(o.m.position.z<RO[1]+BW.H-1){o.m.visible=false;o.m.position.z=RO[1]+BW.F;o.t=6+rnd()*10;if(dist(P.x,P.z,o.m.position.x,RO[1]+BW.F)<14)noise(.35,900,.05)}}}
  if(!B.on){sp.deskLabel='bowl a game ($4)';B.aimM.visible=false;return}
  if(B.phase==='aim'){B.aimX=Math.sin(T*1.7)*.45;B.aimA=Math.sin(T*1.13+1)*.035;B.aimM.visible=true;B.aimM.position.set(B.lx+B.aimX,.05,RO[1]+BW.F-1.5);B.aimM.rotation.y=-B.aimA*1.3;sp.deskLabel='lock aim';B.bm.visible=true;B.bm.position.set(B.lx+B.aimX,.15,RO[1]+BW.F-.2)}
+ else if(B.phase==='pos'){B.aimX=Math.sin(T*1.5)*.55;B.spin=0;B.aimM.visible=true;B.aimM.position.set(B.lx+B.aimX,.05,RO[1]+BW.F-1.5);B.aimM.rotation.y=0;sp.deskLabel='set start spot';B.bm.visible=true;B.bm.position.set(B.lx+B.aimX,.15,RO[1]+BW.F-.2)}
+ else if(B.phase==='spin'){B.t+=dt;B.spin=Math.sin(B.t*2.6);B.aimM.rotation.y=-B.spin*.35;const k=Math.round((B.spin+1)*4);sp.deskLabel='set spin ◀'+'▯'.repeat(k)+'▮'+'▯'.repeat(8-k)+'▶'}
  else if(B.phase==='power'){B.t+=dt;B.pow=(1-Math.cos(B.t*3.2))/2;const n=Math.round(B.pow*8);sp.deskLabel='roll! power '+'▮'.repeat(n)+'▯'.repeat(8-n)}
- else if(B.phase==='roll'){sp.deskLabel='rolling...';B.aimM.visible=false;const b=B.b;const n=4;for(let s=0;s<n;s++){const h=dt/n;b.z+=b.vz*h;b.x+=b.vx*h;if(!b.gut){b.vx+=b.hook*h*(b.z<RO[1]-2?1.6:.3);if(Math.abs(b.x-B.lx)>BW.LW/2-.05){b.gut=1;b.x=B.lx+Math.sign(b.x-B.lx)*(BW.LW/2+.16);b.vx=0}}
-   if(!b.gut)for(const p of B.pins){if(!p.up)continue;const dx=p.x-b.x,dz=p.z-b.z,d=Math.hypot(dx,dz);if(d<.2){const spd=Math.hypot(b.vx,b.vz);p.up=0;p.vx=dx/d*spd*.55+b.vx*.3;p.vz=dz/d*spd*.55+b.vz*.35;b.vx-=dx/d*1.2;b.vz*=.94;tone(220,120,.08,'square',.05)}}}
+ else if(B.phase==='roll'){sp.deskLabel='rolling...';B.aimM.visible=false;const b=B.b;const n=4;for(let s=0;s<n;s++){const h=dt/n;b.z+=b.vz*h;b.x+=b.vx*h;if(!b.gut){b.vx+=b.hook*h*(b.z<RO[1]-2?1.6:b.pro?.08:.3);if(Math.abs(b.x-B.lx)>BW.LW/2-.05){b.gut=1;b.x=B.lx+Math.sign(b.x-B.lx)*(BW.LW/2+.16);b.vx=0}}
+   if(!b.gut)for(const p of B.pins){if(!p.up)continue;const dx=p.x-b.x,dz=p.z-b.z,d=Math.hypot(dx,dz);if(d<.2){const spd=Math.hypot(b.vx,b.vz);p.up=0;p.vx=dx/d*spd*.7+b.vx*.3;p.vz=dz/d*spd*.6+b.vz*.35;b.vx-=dx/d*.6;b.vz*=.95;tone(220,120,.08,'square',.05)}}}
   B.bm.position.set(b.x,.15,b.z);B.bm.rotation.x-=b.vz*dt*5;if(b.z<RO[1]+BW.H-1.6){B.bm.visible=false;B.phase='settle';B.t=0}}
  if(B.phase==='roll'||B.phase==='settle'){for(const p of B.pins){if(p.up||p.gone)continue;const spd=Math.hypot(p.vx,p.vz);if(spd>.05){p.x+=p.vx*dt;p.z+=p.vz*dt;const k=Math.exp(-2.2*dt);p.vx*=k;p.vz*=k;
-    for(const o of B.pins){if(!o.up)continue;const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d<.2&&spd>.9){o.up=0;o.vx=dx/d*spd*.6+p.vx*.25;o.vz=dz/d*spd*.6+p.vz*.25;tone(260,140,.06,'square',.04)}}}
+    for(const o of B.pins){if(!o.up)continue;const dx=o.x-p.x,dz=o.z-p.z,d=Math.hypot(dx,dz);if(d<.3&&spd>.6){o.up=0;o.vx=dx/d*spd*.75+p.vx*.25;o.vz=dz/d*spd*.75+p.vz*.25;tone(260,140,.06,'square',.04)}}}
    p.tilt=Math.min(Math.PI/2,(p.tilt||0)+dt*7);const a=Math.atan2(p.vz,p.vx);p.m.position.set(p.x,.07,p.z);p.m.rotation.set(0,-a,-p.tilt);if(p.z<RO[1]+BW.H-1.6||Math.abs(p.x-B.lx)>BW.LW/2+.3){p.m.visible=false;p.gone=1}}}
  if(B.phase==='settle'){B.t+=dt;sp.deskLabel='...';if(B.t>1.4)bowlScoreRoll()}}
 function bowlScoreRoll(){const B=BWL,up=B.pins.filter(p=>p.up).length,n=B.knock0-up;B.rolls.push(n);let msg=n===0?(B.b.gut?'Gutter ball.':'Missed everything.'):n+' pins.';
@@ -1770,7 +1774,13 @@ function bowlScoreRoll(){const B=BWL,up=B.pins.filter(p=>p.up).length,n=B.knock0
  if(msg==='STRIKE!'){tone(500,1000,.25,'triangle',.06);showArea('STRIKE!')}else if(msg==='Spare!')tone(500,800,.2,'triangle',.05);toast(msg);
  if(B.frame>=10){const sc=bowlScore(B.rolls),tot=sc[9]||0;B.best=Math.max(B.best,tot);B.on=0;B.phase='idle';drawBowlBoard();const pr=tot>=200?25:tot>=150?10:tot>=100?3:0;if(pr){S.money+=pr;hud()}
   setTimeout(()=>dialog('Game over','Final score: '+tot+(pr?'. The Rec Room hands you $'+pr+' in prize money.':'.')+' Best today: '+B.best+'.',[['Nice',null,1]]),300);return}
- B.phase='aim';drawBowlBoard()}
+ B.phase=B.pro?'pos':'aim';drawBowlBoard()}
+
+function proActive(){return P.room&&ROOM.spec&&ROOM.spec.name==='Illini Union Rec Room'&&BWL.on&&BWL.pro}
+function proCam(){if(!proActive()){if(W.proFov){camera.fov=W.proFov;camera.updateProjectionMatrix();W.proFov=0}return false}const B=BWL,F=RO[1]+BW.F,H=RO[1]+BW.H;if(!W.proFov){W.proFov=camera.fov;camera.fov=55;camera.updateProjectionMatrix()}
+ let cx=B.lx+(B.aimX||0),cz=F+1.9,cy=1.45,lx=B.lx+(B.aimX||0)*.4,lz=H,ly=.15;
+ if((B.phase==='roll'||B.phase==='settle')&&B.b){const b=B.b;cz=Math.max(b.z+2.6,H+5.2);cx=B.lx+(b.x-B.lx)*.6;cy=1.1;lx=B.lx+(b.x-B.lx)*.5;lz=Math.max(H-.6,Math.min(b.z-5,cz-4))}
+ const k=W.camSnap?1:.18;W.camSnap=0;if(!W.proC)W.proC=new THREE.Vector3(cx,cy,cz);W.proC.lerp(_v.set(cx,cy,cz),k);camera.position.copy(W.proC);camera.lookAt(lx,ly,lz);return true}
 function bowlSpec(){const B=BWL;return{name:'Illini Union Rec Room',w:40,d:34,h:4.4,floor:'#33384a',wall:'#d9d4c9',desk:[0,0],deskLabel:'bowl a game ($4)',hint:'14 lanes since 1941. Lane 7 is yours: walk up to the approach to bowl.',deskAct:bowlPress,
   tick(dt){bowlTick(dt);ROOM.spec.desk=[B.lx-RO[0],BW.F+1.6]},
   build(R){const w=R.w,d=R.d;B.on=0;B.phase='idle';B.other=[];B.pins=[];
@@ -1833,7 +1843,7 @@ function updV60(dt){const playing=!paused&&S.started;updGeese(dt,playing);
  for(const c of CAMPP){const d=dist(P.x,P.z,c.x,c.z);if(d<bd){bd=d;best={label:'say hi',act:()=>campTalk(c)}}}
  if(best)DOOR=best}
 function poseHook(){const m=W.player;if(P.prayT>0&&P.room){P.x=P.prayX;P.z=P.prayZ;P.v=0;P.a=-Math.PI/2;m.position.x=P.x;m.position.z=P.z;m.rotation.y=-P.a;prayPose(m,P.prayT)}else{if(P.prayT>0&&!P.room)P.prayT=0;m.body.rotation.z=0}
- if(P.room&&ROOM.spec&&ROOM.spec.name==='Illini Union Rec Room'&&(BWL.phase==='roll'||BWL.phase==='settle')&&BWL.on){m.armR.rotation.z=Math.min(1.6,(BWL.t||0)*4+.8)}}
+ if(proActive()){P.x=BWL.lx;P.z=RO[1]+BW.F+1.6;P.v=0;P.a=-Math.PI/2;m.visible=false}if(P.room&&ROOM.spec&&ROOM.spec.name==='Illini Union Rec Room'&&(BWL.phase==='roll'||BWL.phase==='settle')&&BWL.on){m.armR.rotation.z=Math.min(1.6,(BWL.t||0)*4+.8)}}
 
 function armory(){const b=W.byName['Armory'];if(!b)return;b.f=(x,z)=>x>-529&&x<-399&&z>272&&z<338?11.8+18.2*Math.sqrt(Math.max(0,1-((z-305)/33)**2)):b.h;const A=Acc();
  const BR='#86412f',ST='#d2c5a3',M1='#c4cbd0',M2='#b2bac0',RIB='#8a9399',GL='#1f2a33',WH='#ece8de';
@@ -2166,7 +2176,7 @@ function _updatePlayerMesh(){const m=W.player,r=P.ride;if(P.hop>0)P.hop-=1/60;co
  if(G.w&&!P.veh){m.armR.rotation.z=-1.45;if(G.w===2)m.armL.rotation.z=-1.3}
  if(P.veh){const v=P.veh;v.x=P.x;v.z=P.z;v.a=P.a;v.y=P.y;placeRide(v);v.m.visible=!(camMode==='first'&&(v.kind==='car'||(v.kind==='heli'&&!v.ship)))}
  for(const q of RIDES)if(q.kind==='heli'){const on=P.veh===q;q.m.rotor.rotation.y+=on?(P.y>.2?.9:.5):0;q.m.tail.rotation.z+=on?.8:0;q.m.tilt.rotation.z=on?-clamp(P.v/40,-.3,.3)*.5:0;if(q.ship){q.m.tilt.rotation.x=on&&P.y>.5?Math.sin(T*.9)*.04:0;q.m.flag.rotation.y=Math.sin(T*3)*.25}}applyTrick()}
-function updCamera(dt,first){if(camMode==='first'){firstCam(dt);return}if(cockpit)cockpit.visible=false;if(hcock)hcock.visible=false;const a=P.a+camYaw,aim=G.w&&P.ride==='walk',d=(aim?5:RIDE[P.ride].cam[0])*(P.room?.8:1),h=(aim?2.5:RIDE[P.ride].cam[1])+P.y,sx=aim?-Math.sin(a)*1.1:0,sz=aim?Math.cos(a)*1.1:0;let tx=P.x-Math.cos(a)*d+sx,tz=P.z-Math.sin(a)*d+sz;
+function updCamera(dt,first){if(proCam())return;if(camMode==='first'){firstCam(dt);return}if(cockpit)cockpit.visible=false;if(hcock)hcock.visible=false;const a=P.a+camYaw,aim=G.w&&P.ride==='walk',d=(aim?5:RIDE[P.ride].cam[0])*(P.room?.8:1),h=(aim?2.5:RIDE[P.ride].cam[1])+P.y,sx=aim?-Math.sin(a)*1.1:0,sz=aim?Math.cos(a)*1.1:0;let tx=P.x-Math.cos(a)*d+sx,tz=P.z-Math.sin(a)*d+sz;
  // keep the camera out of buildings
  let best=1;if(P.y<20)for(const e of near(grid,(P.x+tx)/2,(P.z+tz)/2,1)){const t=segHit(P.x,P.z,tx,tz,e);if(t!==null&&t<best)best=t}if(best<1){const t=Math.max(.15,best-.08);tx=P.x+(tx-P.x)*t;tz=P.z+(tz-P.z)*t}
  const want=new THREE.Vector3(tx,h+(1-best)*4,tz),look=new THREE.Vector3(P.x+Math.cos(a)*(aim?14:3)+sx,1.6+P.y*.92,P.z+Math.sin(a)*(aim?14:3)+sz);if(first||W.camSnap){camPos.copy(want);camLook.copy(look);W.camSnap=0}else{camPos.lerp(want,Math.min(1,dt*6));camLook.lerp(look,Math.min(1,dt*10))}camera.position.copy(camPos);camera.lookAt(camLook);applyShake(dt)}
