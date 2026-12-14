@@ -1781,7 +1781,7 @@ function proCam(){if(!proActive()){if(W.proFov){camera.fov=W.proFov;camera.updat
  let cx=B.lx+(B.aimX||0),cz=F+1.9,cy=1.45,lx=B.lx+(B.aimX||0)*.4,lz=H,ly=.15;
  if((B.phase==='roll'||B.phase==='settle')&&B.b){const b=B.b;cz=Math.max(b.z+2.6,H+5.2);cx=B.lx+(b.x-B.lx)*.6;cy=1.1;lx=B.lx+(b.x-B.lx)*.5;lz=Math.max(H-.6,Math.min(b.z-5,cz-4))}
  const k=W.camSnap?1:.18;W.camSnap=0;if(!W.proC)W.proC=new THREE.Vector3(cx,cy,cz);W.proC.lerp(_v.set(cx,cy,cz),k);camera.position.copy(W.proC);camera.lookAt(lx,ly,lz);return true}
-function bowlSpec(){const B=BWL;return{name:'Illini Union Rec Room',w:40,d:34,h:4.4,floor:'#33384a',wall:'#d9d4c9',desk:[0,0],deskLabel:'bowl a game ($4)',hint:'14 lanes since 1941. Lane 7 is yours: walk up to the approach to bowl.',deskAct:bowlPress,
+function bowlSpec(){const B=BWL;return{name:'Illini Union Rec Room',w:40,d:34,h:4.4,floor:'#33384a',wall:'#d9d4c9',desk:[0,0],deskLabel:'bowl a game ($4)',hint:'14 lanes since 1941. Lane 8 is yours: walk up to the approach to bowl.',deskAct:bowlPress,
   tick(dt){bowlTick(dt);ROOM.spec.desk=[B.lx-RO[0],BW.F+1.6]},
   build(R){const w=R.w,d=R.d;B.on=0;B.phase='idle';B.other=[];B.pins=[];
    const LC=i=>(i-6.5)*2.6;B.lane=7;B.lx=RO[0]+LC(7);
